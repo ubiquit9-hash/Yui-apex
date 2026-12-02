@@ -1,3 +1,12 @@
+---
+title: YUI APEX
+emoji: 🤖
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+---
+
 # YUI APEX v0.2
 
 Cloud-ready FastAPI prototype for YUI. It connects to a hosted model through Hugging Face's OpenAI-compatible Chat Completions endpoint and stores recent conversation history in SQLite.
@@ -7,34 +16,46 @@ Cloud-ready FastAPI prototype for YUI. It connects to a hosted model through Hug
 ## Features
 - FastAPI chat endpoint and interactive API docs
 - Hugging Face model-provider adapter
-- Server-side secrets (provider token is never sent to the client)
+- Server-side provider token (never sent to the client)
 - Basic per-user SQLite conversation history
 - Optional app-level API-key protection
 - Health endpoint and automated tests
 
-## Setup
-Requires Python 3.10+.
+## Deploy as a Docker Space
+This repository includes a Dockerfile and is configured for port 7860.
+In the Space settings, add these **Secrets**:
+- `HF_TOKEN`: Hugging Face token with permission to make calls to Inference Providers.
+- `APP_API_KEY`: optional but strongly recommended before sharing the app publicly; use a long random value.
 
-```bash
-pip install -r requirements.txt
-cp .env.example .env
-```
+Add these **Variables** if needed:
+- `HF_MODEL`: model identifier available to your account/provider. Check current availability and pricing before use.
+- `MAX_HISTORY_MESSAGES`: default 12.
+- `MAX_OUTPUT_TOKENS`: default 400.
 
-Set `HF_TOKEN` in `.env` to a Hugging Face token with Inference Providers permission. Check the selected model's current availability and price before use. Never commit your real `.env`.
+Never put real tokens in README, source files, chat messages, or screenshots.
 
-Run:
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Open `http://localhost:8000/docs`.
+## API
+- `GET /` — basic service information
+- `GET /health` — service health and whether model configuration is present
+- `POST /chat` — chat endpoint
 
 Example request:
 ```json
 {"user_id":"demo","message":"Hello YUI"}
 ```
 
-If `APP_API_KEY` is configured, send it in the `X-API-Key` header.
+If `APP_API_KEY` is set, send it as the `X-API-Key` header.
+
+Interactive API docs are available at `/docs`.
+
+## Local run
+Requires Python 3.10+.
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
 
 ## Tests
 ```bash
@@ -43,14 +64,8 @@ pytest -q
 ```
 Tests mock the model provider and do not spend inference credits.
 
-## Deployment and security
-- Set `HF_TOKEN` and a long random `APP_API_KEY` in your host's encrypted environment/secrets settings.
-- Do not put provider tokens in frontend code, screenshots, chat messages, or Git.
-- Use HTTPS and restrict access before exposing the API publicly.
-- SQLite is suitable for a single-instance prototype; use managed PostgreSQL for multi-instance production.
-- A healthy app endpoint does not guarantee model access or token validity.
-
 ## Limitations
-No model training, fine-tuning, autonomous shell execution, browser control, or device access is included in this version. Memory is limited recent-message history.
+No model training, fine-tuning, autonomous shell execution, browser control, or device access is included. Memory is limited recent-message history. SQLite is intended for a single-instance prototype.
 
-Hugging Face docs: https://huggingface.co/docs/inference-providers/en/tasks/chat-completion
+Hugging Face Inference Providers documentation:
+https://huggingface.co/docs/inference-providers/en/tasks/chat-completion
