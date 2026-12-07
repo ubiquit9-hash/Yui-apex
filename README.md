@@ -21,6 +21,17 @@ Cloud-ready FastAPI prototype for YUI. It connects to a hosted model through Hug
 - Optional app-level API-key protection
 - Health endpoint and automated tests
 
+## Deploy on Render (free)
+
+The repository includes `render.yaml` for a free Render Web Service. In Render, choose **New → Blueprint**, connect this GitHub repository, and review the service settings before deploying. Select the **Free** instance plan if prompted.
+
+Set these values in Render's environment-variable prompt/settings:
+- `HF_TOKEN`: your Hugging Face token with Inference Providers permission (keep it secret).
+- `APP_API_KEY`: a long, random private key used by your client when calling `/chat`.
+- `HF_MODEL`: optional; defaults to the model shown in `app/config.py`.
+
+Free Render services sleep after 15 minutes without inbound traffic and may take about a minute to wake. Their local filesystem is ephemeral: the current SQLite chat history can be lost when the service sleeps, restarts, or redeploys. This is a prototype deployment, not durable production hosting.
+
 ## Deploy as a Docker Space
 This repository includes a Dockerfile and is configured for port 7860.
 In the Space settings, add these **Secrets**:
